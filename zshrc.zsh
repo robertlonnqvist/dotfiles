@@ -199,14 +199,28 @@ zle -N zle-line-init
 autoload -Uz add-zsh-hook
 add-zsh-hook precmd _set_cursor_shape
 
-# Terminfo-driven key assignments (Word hopping & pages)
-[[ -n "${terminfo[kLFT3]}" ]] && bindkey "${terminfo[kLFT3]}" backward-word
-[[ -n "${terminfo[kLFT5]}" ]] && bindkey "${terminfo[kLFT5]}" backward-word
-[[ -n "${terminfo[kRIT3]}" ]] && bindkey "${terminfo[kRIT3]}" forward-word
-[[ -n "${terminfo[kRIT5]}" ]] && bindkey "${terminfo[kRIT5]}" forward-word
-[[ -n "${terminfo[kpp]}" ]] && bindkey "${terminfo[kpp]}" history-beginning-search-backward
-[[ -n "${terminfo[knp]}" ]] && bindkey "${terminfo[knp]}" history-beginning-search-forward
-[[ -n "${terminfo[kcbt]}" ]] && bindkey "${terminfo[kcbt]}" reverse-menu-complete
+for keymap in viins vicmd; do
+  # Option / Alt + Left & Right
+  bindkey -M "$keymap" '\eb' backward-word     # Ghostty macOS
+  bindkey -M "$keymap" '\ef' forward-word      # Ghostty macOS
+  bindkey -M "$keymap" '\e[1;3D' backward-word # Linux terminals & VS Code
+  bindkey -M "$keymap" '\e[1;3C' forward-word  # Linux terminals & VS Code
+  bindkey -M "$keymap" '\e\e[D' backward-word  # Tmux / Esc+ fallback
+  bindkey -M "$keymap" '\e\e[C' forward-word   # Tmux / Esc+ fallback
+
+  # Ctrl + Left & Right
+  bindkey -M "$keymap" '\e[1;5D' backward-word
+  bindkey -M "$keymap" '\e[5D' backward-word
+  bindkey -M "$keymap" '\e[1;5C' forward-word
+  bindkey -M "$keymap" '\e[5C' forward-word
+
+  # PageUp / PageDown history search
+  bindkey -M "$keymap" '\e[5~' history-beginning-search-backward
+  bindkey -M "$keymap" '\e[6~' history-beginning-search-forward
+done
+
+# Shift + Tab reverse menu completion (Insert mode)
+bindkey -M viins '\e[Z' reverse-menu-complete
 
 # ==============================================================================
 # THIRD-PARTY TOOLS & PROMPT EXTENSIONS
