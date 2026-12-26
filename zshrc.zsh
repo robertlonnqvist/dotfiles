@@ -5,6 +5,7 @@
 # ENVIRONMENT & SHELL OPTIONS (Essential)
 # ==============================================================================
 export EDITOR=vim
+bindkey -e
 [[ -z "${LANG}" ]] && export LANG=en_US.UTF-8
 PROMPT='%n@%m %1~ %# '
 
@@ -140,23 +141,21 @@ if command -v eza >/dev/null; then
   alias tree="eza --tree --icons=auto --group-directories-first"
 fi
 
-bindkey -e
-
 # Custom key bindings for the default keymap
-autoload edit-command-line && zle -N edit-command-line
+autoload -Uz edit-command-line && zle -N edit-command-line
 bindkey '^v' edit-command-line
 
 # Option / Alt + Left & Right
-bindkey '\e[1;3D' backward-word # Linux terminals & VS Code
-bindkey '\e[1;3C' forward-word  # Linux terminals & VS Code
-bindkey '\e\e[D' backward-word  # Tmux / Esc+ fallback
-bindkey '\e\e[C' forward-word   # Tmux / Esc+ fallback
+bindkey '\e[1;3D' backward-word # Modern terminals
+bindkey '\e[1;3C' forward-word  # Modern terminals
+bindkey '\e\e[D' backward-word  # Apple Terminal
+bindkey '\e\e[C' forward-word   # Apple Terminal
 
 # Ctrl + Left & Right
-bindkey '\e[1;5D' backward-word
-bindkey '\e[5D' backward-word
-bindkey '\e[1;5C' forward-word
-bindkey '\e[5C' forward-word
+bindkey '\e[1;5D' backward-word # Modern terminals
+bindkey '\e[1;5C' forward-word  # Modern terminals
+bindkey '\e[5D' backward-word   # Apple Terminal
+bindkey '\e[5C' forward-word    # Apple Terminal
 
 # Shift + Tab reverse menu completion
 bindkey '\e[Z' reverse-menu-complete

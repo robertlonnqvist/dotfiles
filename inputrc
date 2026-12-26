@@ -20,10 +20,14 @@ set mark-symlinked-directories on
 "\C-i": menu-complete
 "\e[Z": menu-complete-backward
 
-# Word movements (Ctrl/Alt + Arrow Keys)
-"\e[1;5D": backward-word
-"\e[5D":   backward-word
-"\e\e[D":  backward-word
-"\e[1;5C": forward-word
-"\e[5C":   forward-word
-"\e\e[C":  forward-word
+# Option / Alt + Left & Right
+"\e[1;3D": backward-word # Modern terminals
+"\e[1;3C": forward-word  # Modern terminals
+"\e\e[D": backward-word  # Apple Terminal
+"\e\e[C": forward-word   # Apple Terminal
+
+# Ctrl + Left & Right
+"\e[1;5D": backward-word # Modern terminals
+"\e[1;5C": forward-word  # Modern terminals
+"\e[5D": backward-word   # Apple Terminal
+"\e[5C": forward-word    # Apple Terminal
