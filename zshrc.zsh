@@ -6,6 +6,7 @@
 # ==============================================================================
 export EDITOR=vim
 [[ -z "${LANG}" ]] && export LANG=en_US.UTF-8
+PROMPT='%n@%m %1~ %# '
 
 # Setup unified system paths
 typeset -U path fpath
@@ -14,31 +15,26 @@ typeset -U path fpath
 # RUNTIME / PACKAGE MANAGER MANIFESTS (Homebrew, Nix)
 # ==============================================================================
 # Detect and initialize Homebrew/Linuxbrew
-if [[ "$OSTYPE" == "darwin"* ]]; then
-  BREW_EXE="/opt/homebrew/bin/brew"
-else
-  BREW_EXE="/home/linuxbrew/.linuxbrew/bin/brew"
+if [[ -e "/opt/homebrew/bin/brew" ]]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+elif [[ -e "/home/linuxbrew/.linuxbrew/bin/brew" ]]; then
+  eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
 fi
-
-if [[ -x "$BREW_EXE" ]]; then
-  eval "$("$BREW_EXE" shellenv)"
-fi
-unset BREW_EXE
 
 # ==============================================================================
 # EXECUTABLE PATH SEEDING & FILTERING
 # ==============================================================================
 path=(
   "${XDG_BIN_HOME:-${HOME}/.local/bin}"
-  "${GOPATH:-${HOME}/go}/bin"
+  "${HOME}/go/bin"
   "${HOME}/.cargo/bin"
   $path
 )
 
 # History config
-export HISTSIZE=10000
-export SAVEHIST=10000
-export HISTFILE="${XDG_STATE_HOME:-${HOME}/.local/state}/zsh_history"
+HISTSIZE=10000
+SAVEHIST=10000
+HISTFILE="${XDG_STATE_HOME:-${HOME}/.local/state}/zsh_history"
 
 # Shell adjustments
 WORDCHARS=${WORDCHARS//[\/]/} # Remove path separator from word characters
@@ -89,9 +85,8 @@ fi
 { [[ ! "$compdump.zwc" -nt "$compdump" ]] && zcompile "$compdump"; } &|
 
 comp-rebuild() {
-  local compdump="${XDG_CACHE_HOME:-${HOME}/.cache}/zcompdump"
   rm -f -- "$compdump" "$compdump.zwc"
-  autoload -Uz compinit && compinit -i -d "$compdump"
+  compinit -i -d "$compdump"
   echo "Completion cache rebuilt."
 }
 
@@ -108,11 +103,9 @@ zstyle ':completion::complete:*' cache-path "${XDG_CACHE_HOME:-${HOME}/.cache}/z
 
 # Fuzzy and case transformations
 zstyle ':completion:*' matcher-list \
-  'm:{a-zA-Z}={A-Za-z}' \
-  'r:|[._-]=* r:|=*' \
-  'l:|=* r:|=*' \
-  'm:{[:lower:]}={[:upper:]}' \
-  'm:{[:upper:]}={[:lower:]}'
+  'm:{[:lower:][:upper:]}={[:upper:][:lower:]}' \
+  '+r:|[._-]=* r:|=*' \
+  '+l:|=* r:|=*'
 
 zstyle ':completion:*' special-dirs true
 
@@ -126,6 +119,8 @@ zstyle ':completion:*:manuals.(^1*)' insert-sections true
 # ALIAS DEFINITIONS
 # ==============================================================================
 alias grep="grep --color=auto"
+alias tree="tree -C"
+alias ls="ls --color=auto -Fh" # Supported by MacOS since 12 Monterey
 
 # Bat replacements
 if command -v bat >/dev/null; then
@@ -143,84 +138,28 @@ if command -v eza >/dev/null; then
   alias ll="eza -lh --icons=auto --group-directories-first --git"
   alias la="eza -lah --icons=auto --group-directories-first --git"
   alias tree="eza --tree --icons=auto --group-directories-first"
-else
-  alias tree="tree -C"
-  if [[ "${OSTYPE}" == "darwin"* ]]; then
-    alias ls="ls -GFh"
-  else
-    alias ls="ls --color=auto -Fh"
-  fi
 fi
 
-# ==============================================================================
-# KEYBINDINGS & VI MODE ADJUSTMENTS
-# ==============================================================================
-bindkey -v
-export KEYTIMEOUT=1
+bindkey -e
 
-bindkey "^?" backward-delete-char # Fix backspace behavior
-bindkey '^r' history-incremental-search-backward
-bindkey '^s' history-incremental-search-forward
-bindkey '^p' up-line-or-history
-bindkey '^n' down-line-or-history
-bindkey '^w' backward-kill-word
-bindkey '^a' beginning-of-line
-bindkey '^e' end-of-line
-bindkey '^k' kill-line
-bindkey '^u' backward-kill-line
-bindkey '^y' yank
-bindkey -M vicmd '^y' yank
-
-# Command line buffer actions
+# Custom key bindings for the default keymap
 autoload edit-command-line && zle -N edit-command-line
 bindkey '^v' edit-command-line
-bindkey -M vicmd "^v" edit-command-line
 
-# escape key to close menu selection
-bindkey -M menuselect '^[' undo
+# Option / Alt + Left & Right
+bindkey '\e[1;3D' backward-word # Linux terminals & VS Code
+bindkey '\e[1;3C' forward-word  # Linux terminals & VS Code
+bindkey '\e\e[D' backward-word  # Tmux / Esc+ fallback
+bindkey '\e\e[C' forward-word   # Tmux / Esc+ fallback
 
-# Dynamic block configurations for keymap mutations
-_set_cursor_shape() {
-  case ${KEYMAP} in
-  vicmd) print -n "\e[1 q" ;;
-  viins | main | isearch) print -n "\e[5 q" ;;
-  *) print -n "\e[5 q" ;;
-  esac
-}
+# Ctrl + Left & Right
+bindkey '\e[1;5D' backward-word
+bindkey '\e[5D' backward-word
+bindkey '\e[1;5C' forward-word
+bindkey '\e[5C' forward-word
 
-zle-keymap-select() { _set_cursor_shape; }
-zle-line-init() {
-  zle -K viins
-  _set_cursor_shape
-}
-zle -N zle-keymap-select
-zle -N zle-line-init
-
-autoload -Uz add-zsh-hook
-add-zsh-hook precmd _set_cursor_shape
-
-for keymap in viins vicmd; do
-  # Option / Alt + Left & Right
-  bindkey -M "$keymap" '\eb' backward-word     # Ghostty macOS
-  bindkey -M "$keymap" '\ef' forward-word      # Ghostty macOS
-  bindkey -M "$keymap" '\e[1;3D' backward-word # Linux terminals & VS Code
-  bindkey -M "$keymap" '\e[1;3C' forward-word  # Linux terminals & VS Code
-  bindkey -M "$keymap" '\e\e[D' backward-word  # Tmux / Esc+ fallback
-  bindkey -M "$keymap" '\e\e[C' forward-word   # Tmux / Esc+ fallback
-
-  # Ctrl + Left & Right
-  bindkey -M "$keymap" '\e[1;5D' backward-word
-  bindkey -M "$keymap" '\e[5D' backward-word
-  bindkey -M "$keymap" '\e[1;5C' forward-word
-  bindkey -M "$keymap" '\e[5C' forward-word
-
-  # PageUp / PageDown history search
-  bindkey -M "$keymap" '\e[5~' history-beginning-search-backward
-  bindkey -M "$keymap" '\e[6~' history-beginning-search-forward
-done
-
-# Shift + Tab reverse menu completion (Insert mode)
-bindkey -M viins '\e[Z' reverse-menu-complete
+# Shift + Tab reverse menu completion
+bindkey '\e[Z' reverse-menu-complete
 
 # ==============================================================================
 # THIRD-PARTY TOOLS & PROMPT EXTENSIONS
@@ -229,15 +168,14 @@ bindkey -M viins '\e[Z' reverse-menu-complete
 # Starship Prompt setup
 if command -v starship >/dev/null; then
   eval "$(starship init zsh)"
-else
-  PROMPT='%n@%m %1~ %# '
 fi
 
 # Modern completion enhancements plugins
 if [ -d "${XDG_DATA_HOME:-${HOME}/.local/share}/zsh-autosuggestions" ]; then
   ZSH_AUTOSUGGEST_STRATEGY=(history completion)
+  ZSH_AUTOSUGGEST_MANUAL_REBIND=1
   . "${XDG_DATA_HOME:-${HOME}/.local/share}/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh"
-  bindkey -M viins '^@' autosuggest-accept
+  bindkey '^@' autosuggest-accept # Ctrl+Space to accept autosuggestions
 fi
 
 if [ -d "${XDG_DATA_HOME:-${HOME}/.local/share}/zsh-syntax-highlighting" ]; then

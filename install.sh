@@ -9,6 +9,8 @@ fi
 
 TARGET_SHELL="${1}"
 DOTFILES_DIR="$(cd "$(dirname "$0")" && pwd)"
+BIN_DIR="${XDG_BIN_HOME:-${HOME}/.local/bin}"
+DATA_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}"
 
 link_file() {
   src="$1"
@@ -21,57 +23,58 @@ link_file() {
   fi
 }
 
-BIN_DIR="${XDG_BIN_HOME:-${HOME}/.local/bin}"
-DATA_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}"
+common_tasks() {
+  mkdir -p "${DATA_HOME}" \
+    "${XDG_STATE_HOME:-${HOME}/.local/state}" \
+    "${XDG_CACHE_HOME:-${HOME}/.cache}" \
+    "${BIN_DIR}"
 
-mkdir -p "${DATA_HOME}" \
-  "${XDG_STATE_HOME:-${HOME}/.local/state}" \
-  "${XDG_CACHE_HOME:-${HOME}/.cache}" \
-  "${BIN_DIR}"
+  link_file "${DOTFILES_DIR}/gitconfig" "${HOME}/.gitconfig"
 
-link_file "${DOTFILES_DIR}/gitconfig" "${HOME}/.gitconfig"
+  if [ -d "${DOTFILES_DIR}/bin" ]; then
+    for binFile in "${DOTFILES_DIR}/bin/"*; do
+      if [ -e "$binFile" ]; then
+        link_file "${binFile}" "${BIN_DIR}/$(basename "$binFile")"
+      fi
+    done
+  fi
+}
 
 case "${TARGET_SHELL}" in
-bash)
-  link_file "${DOTFILES_DIR}/bashrc.bash" "${HOME}/.bashrc"
-  link_file "${DOTFILES_DIR}/bash_profile.bash" "${HOME}/.bash_profile"
-  link_file "${DOTFILES_DIR}/inputrc" "${HOME}/.inputrc"
-  ;;
+  bash)
+    common_tasks
+    link_file "${DOTFILES_DIR}/bashrc.bash" "${HOME}/.bashrc"
+    link_file "${DOTFILES_DIR}/bash_profile.bash" "${HOME}/.bash_profile"
+    link_file "${DOTFILES_DIR}/inputrc" "${HOME}/.inputrc"
+    ;;
 
-zsh)
-  link_file "${DOTFILES_DIR}/zshrc.zsh" "${HOME}/.zshrc"
+  zsh)
+    common_tasks
+    link_file "${DOTFILES_DIR}/zshrc.zsh" "${HOME}/.zshrc"
 
-  sync_plugin() {
-    repoUrl="$1"
+    sync_plugin() {
+      repoUrl="$1"
 
-    # Strip trailing '.git' if present, then extract the last URL segment
-    cleanUrl="${repoUrl%.git}"
-    pluginName=$(basename "${cleanUrl}")
-    pluginDir="${DATA_HOME}/${pluginName}"
+      # Strip trailing '.git' if present, then extract the last URL segment
+      cleanUrl="${repoUrl%.git}"
+      pluginName=$(basename "${cleanUrl}")
+      pluginDir="${DATA_HOME}/${pluginName}"
 
-    if [ -d "${pluginDir}" ]; then
-      echo "Updating ${pluginName}..."
-      git -C "${pluginDir}" pull
-    else
-      echo "Installing ${pluginName}..."
-      git clone "${repoUrl}" "${pluginDir}"
-    fi
-  }
+      if [ -d "${pluginDir}" ]; then
+        echo "Updating ${pluginName}..."
+        git -C "${pluginDir}" pull --ff-only
+      else
+        echo "Installing ${pluginName}..."
+        git clone --depth=1 "${repoUrl}" "${pluginDir}"
+      fi
+    }
 
-  sync_plugin "https://github.com/zsh-users/zsh-completions.git"
-  sync_plugin "https://github.com/zsh-users/zsh-syntax-highlighting.git"
-  sync_plugin "https://github.com/zsh-users/zsh-autosuggestions.git"
-  ;;
-*)
-  echo "Error: Unsupported shell '${TARGET_SHELL}'. Choose 'bash' or 'zsh'."
-  exit 1
-  ;;
+    sync_plugin "https://github.com/zsh-users/zsh-completions.git"
+    sync_plugin "https://github.com/zsh-users/zsh-syntax-highlighting.git"
+    sync_plugin "https://github.com/zsh-users/zsh-autosuggestions.git"
+    ;;
+  *)
+    echo "Error: Unsupported shell '${TARGET_SHELL}'. Choose 'bash' or 'zsh'."
+    exit 1
+    ;;
 esac
-
-if [ -d "${DOTFILES_DIR}/bin" ]; then
-  for binFile in "${DOTFILES_DIR}/bin/"*; do
-    if [ -e "$binFile" ]; then
-      link_file "${binFile}" "${BIN_DIR}/$(basename "$binFile")"
-    fi
-  done
-fi
