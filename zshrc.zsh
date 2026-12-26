@@ -147,8 +147,6 @@ autoload edit-command-line && zle -N edit-command-line
 bindkey '^v' edit-command-line
 
 # Option / Alt + Left & Right
-bindkey '\eb' backward-word     # Ghostty macOS
-bindkey '\ef' forward-word      # Ghostty macOS
 bindkey '\e[1;3D' backward-word # Linux terminals & VS Code
 bindkey '\e[1;3C' forward-word  # Linux terminals & VS Code
 bindkey '\e\e[D' backward-word  # Tmux / Esc+ fallback
