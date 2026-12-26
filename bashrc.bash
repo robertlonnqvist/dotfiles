@@ -24,7 +24,7 @@ fi
 # ==============================================================================
 # EXECUTABLE PATH SEEDING & FILTERING
 # ==============================================================================
-export PATH="${XDG_BIN_HOME:-${HOME}/.local/bin}:${GOPATH:-${HOME}/go}/bin:${HOME}/.cargo/bin:${PATH}"
+export PATH="${XDG_BIN_HOME:-${HOME}/.local/bin}:${HOME}/go/bin:${HOME}/.cargo/bin:${PATH}"
 
 # History config
 HISTCONTROL=ignorespace:erasedups

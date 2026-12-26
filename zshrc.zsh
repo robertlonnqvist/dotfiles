@@ -26,7 +26,7 @@ fi
 # ==============================================================================
 path=(
   "${XDG_BIN_HOME:-${HOME}/.local/bin}"
-  "${GOPATH:-${HOME}/go}/bin"
+  "${HOME}/go/bin"
   "${HOME}/.cargo/bin"
   $path
 )
@@ -139,6 +139,8 @@ if command -v eza >/dev/null; then
   alias la="eza -lah --icons=auto --group-directories-first --git"
   alias tree="eza --tree --icons=auto --group-directories-first"
 fi
+
+bindkey -e
 
 # Custom key bindings for the default keymap
 autoload edit-command-line && zle -N edit-command-line
