@@ -9,6 +9,8 @@ fi
 
 TARGET_SHELL="${1}"
 DOTFILES_DIR="$(cd "$(dirname "$0")" && pwd)"
+BIN_DIR="${XDG_BIN_HOME:-${HOME}/.local/bin}"
+DATA_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}"
 
 link_file() {
   src="$1"
@@ -21,24 +23,33 @@ link_file() {
   fi
 }
 
-BIN_DIR="${XDG_BIN_HOME:-${HOME}/.local/bin}"
-DATA_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}"
+common_tasks() {
+  mkdir -p "${DATA_HOME}" \
+    "${XDG_STATE_HOME:-${HOME}/.local/state}" \
+    "${XDG_CACHE_HOME:-${HOME}/.cache}" \
+    "${BIN_DIR}"
 
-mkdir -p "${DATA_HOME}" \
-  "${XDG_STATE_HOME:-${HOME}/.local/state}" \
-  "${XDG_CACHE_HOME:-${HOME}/.cache}" \
-  "${BIN_DIR}"
+  link_file "${DOTFILES_DIR}/gitconfig" "${HOME}/.gitconfig"
 
-link_file "${DOTFILES_DIR}/gitconfig" "${HOME}/.gitconfig"
+  if [ -d "${DOTFILES_DIR}/bin" ]; then
+    for binFile in "${DOTFILES_DIR}/bin/"*; do
+      if [ -e "$binFile" ]; then
+        link_file "${binFile}" "${BIN_DIR}/$(basename "$binFile")"
+      fi
+    done
+  fi
+}
 
 case "${TARGET_SHELL}" in
 bash)
+  common_tasks
   link_file "${DOTFILES_DIR}/bashrc.bash" "${HOME}/.bashrc"
   link_file "${DOTFILES_DIR}/bash_profile.bash" "${HOME}/.bash_profile"
   link_file "${DOTFILES_DIR}/inputrc" "${HOME}/.inputrc"
   ;;
 
 zsh)
+  common_tasks
   link_file "${DOTFILES_DIR}/zshrc.zsh" "${HOME}/.zshrc"
 
   sync_plugin() {
@@ -51,10 +62,10 @@ zsh)
 
     if [ -d "${pluginDir}" ]; then
       echo "Updating ${pluginName}..."
-      git -C "${pluginDir}" pull
+      git -C "${pluginDir}" pull --ff-only
     else
       echo "Installing ${pluginName}..."
-      git clone "${repoUrl}" "${pluginDir}"
+      git clone --depth=1 "${repoUrl}" "${pluginDir}"
     fi
   }
 
@@ -67,11 +78,3 @@ zsh)
   exit 1
   ;;
 esac
-
-if [ -d "${DOTFILES_DIR}/bin" ]; then
-  for binFile in "${DOTFILES_DIR}/bin/"*; do
-    if [ -e "$binFile" ]; then
-      link_file "${binFile}" "${BIN_DIR}/$(basename "$binFile")"
-    fi
-  done
-fi
