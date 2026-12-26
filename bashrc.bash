@@ -8,6 +8,7 @@
 # ==============================================================================
 export EDITOR=vim
 [[ -z "${LANG}" ]] && export LANG=en_US.UTF-8
+PS1='\[\e[1;32m\]\u@\h\[\e[0m\]:\[\e[1;36m\]\w\[\e[0m\]\$ '
 
 # ==============================================================================
 # RUNTIME / PACKAGE MANAGER MANIFESTS (Homebrew, Linuxbrew)
@@ -72,6 +73,8 @@ fi
 # ALIAS DEFINITIONS
 # ==============================================================================
 alias grep="grep --color=auto"
+alias tree="tree -C"
+alias ls="ls --color=auto -Fh" # Supported by MacOS since 12 Monterey
 
 # Bat replacements
 if command -v bat >/dev/null; then
@@ -89,9 +92,6 @@ if command -v eza >/dev/null; then
   alias ll="eza -lh --icons=auto --group-directories-first --git"
   alias la="eza -lah --icons=auto --group-directories-first --git"
   alias tree="eza --tree --icons=auto --group-directories-first"
-else
-  alias tree="tree -C"
-  alias ls="ls --color=auto -Fh"
 fi
 
 # ==============================================================================
@@ -100,8 +100,6 @@ fi
 # Starship Prompt setup
 if command -v starship >/dev/null; then
   eval "$(starship init bash)"
-else
-  PS1='\[\e[1;32m\]\u@\h\[\e[0m\]:\[\e[1;36m\]\w\[\e[0m\]\$ '
 fi
 
 # Language runtimes and jump wrappers

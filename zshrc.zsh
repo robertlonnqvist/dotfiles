@@ -6,6 +6,7 @@
 # ==============================================================================
 export EDITOR=vim
 [[ -z "${LANG}" ]] && export LANG=en_US.UTF-8
+PROMPT='%n@%m %1~ %# '
 
 # Setup unified system paths
 typeset -U path fpath
@@ -118,6 +119,8 @@ zstyle ':completion:*:manuals.(^1*)' insert-sections true
 # ALIAS DEFINITIONS
 # ==============================================================================
 alias grep="grep --color=auto"
+alias tree="tree -C"
+alias ls="ls --color=auto -Fh" # Supported by MacOS since 12 Monterey
 
 # Bat replacements
 if command -v bat >/dev/null; then
@@ -135,9 +138,6 @@ if command -v eza >/dev/null; then
   alias ll="eza -lh --icons=auto --group-directories-first --git"
   alias la="eza -lah --icons=auto --group-directories-first --git"
   alias tree="eza --tree --icons=auto --group-directories-first"
-else
-  alias tree="tree -C"
-  alias ls="ls --color=auto -Fh"
 fi
 
 # Custom key bindings for the default keymap
@@ -168,8 +168,6 @@ bindkey '\e[Z' reverse-menu-complete
 # Starship Prompt setup
 if command -v starship >/dev/null; then
   eval "$(starship init zsh)"
-else
-  PROMPT='%n@%m %1~ %# '
 fi
 
 # Modern completion enhancements plugins

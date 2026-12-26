@@ -41,40 +41,40 @@ common_tasks() {
 }
 
 case "${TARGET_SHELL}" in
-bash)
-  common_tasks
-  link_file "${DOTFILES_DIR}/bashrc.bash" "${HOME}/.bashrc"
-  link_file "${DOTFILES_DIR}/bash_profile.bash" "${HOME}/.bash_profile"
-  link_file "${DOTFILES_DIR}/inputrc" "${HOME}/.inputrc"
-  ;;
+  bash)
+    common_tasks
+    link_file "${DOTFILES_DIR}/bashrc.bash" "${HOME}/.bashrc"
+    link_file "${DOTFILES_DIR}/bash_profile.bash" "${HOME}/.bash_profile"
+    link_file "${DOTFILES_DIR}/inputrc" "${HOME}/.inputrc"
+    ;;
 
-zsh)
-  common_tasks
-  link_file "${DOTFILES_DIR}/zshrc.zsh" "${HOME}/.zshrc"
+  zsh)
+    common_tasks
+    link_file "${DOTFILES_DIR}/zshrc.zsh" "${HOME}/.zshrc"
 
-  sync_plugin() {
-    repoUrl="$1"
+    sync_plugin() {
+      repoUrl="$1"
 
-    # Strip trailing '.git' if present, then extract the last URL segment
-    cleanUrl="${repoUrl%.git}"
-    pluginName=$(basename "${cleanUrl}")
-    pluginDir="${DATA_HOME}/${pluginName}"
+      # Strip trailing '.git' if present, then extract the last URL segment
+      cleanUrl="${repoUrl%.git}"
+      pluginName=$(basename "${cleanUrl}")
+      pluginDir="${DATA_HOME}/${pluginName}"
 
-    if [ -d "${pluginDir}" ]; then
-      echo "Updating ${pluginName}..."
-      git -C "${pluginDir}" pull --ff-only
-    else
-      echo "Installing ${pluginName}..."
-      git clone --depth=1 "${repoUrl}" "${pluginDir}"
-    fi
-  }
+      if [ -d "${pluginDir}" ]; then
+        echo "Updating ${pluginName}..."
+        git -C "${pluginDir}" pull --ff-only
+      else
+        echo "Installing ${pluginName}..."
+        git clone --depth=1 "${repoUrl}" "${pluginDir}"
+      fi
+    }
 
-  sync_plugin "https://github.com/zsh-users/zsh-completions.git"
-  sync_plugin "https://github.com/zsh-users/zsh-syntax-highlighting.git"
-  sync_plugin "https://github.com/zsh-users/zsh-autosuggestions.git"
-  ;;
-*)
-  echo "Error: Unsupported shell '${TARGET_SHELL}'. Choose 'bash' or 'zsh'."
-  exit 1
-  ;;
+    sync_plugin "https://github.com/zsh-users/zsh-completions.git"
+    sync_plugin "https://github.com/zsh-users/zsh-syntax-highlighting.git"
+    sync_plugin "https://github.com/zsh-users/zsh-autosuggestions.git"
+    ;;
+  *)
+    echo "Error: Unsupported shell '${TARGET_SHELL}'. Choose 'bash' or 'zsh'."
+    exit 1
+    ;;
 esac
